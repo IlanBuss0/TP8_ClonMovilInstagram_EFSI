@@ -1,20 +1,28 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import Encabezado from './components/Encabezado';
+import Historias from './components/Historias';
+import Publicaciones from './components/Publicaciones';
+import VistaPerfil from './components/VistaPerfil';
+import { historias, perfil, publicaciones } from './data/datosPrueba';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaView style={styles.contenedor}>
+      <StatusBar barStyle="dark-content" />
+      <Encabezado />
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Historias historias={historias} />
+        <VistaPerfil perfil={perfil} />
+        <Publicaciones publicaciones={publicaciones} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  contenedor: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#ffffff',
   },
 });
