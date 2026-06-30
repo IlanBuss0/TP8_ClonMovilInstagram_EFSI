@@ -1,9 +1,15 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet } from 'react-native';
 
-export default function BotonIcono({ icono, etiqueta }) {
+export default function BotonIcono({ nombre, etiqueta, alPresionar, color = '#111111', tamanio = 25 }) {
   return (
-    <Pressable style={styles.boton} accessibilityLabel={etiqueta}>
-      <Text style={styles.icono}>{icono}</Text>
+    <Pressable
+      onPress={alPresionar}
+      style={({ pressed }) => [styles.boton, pressed && styles.presionado]}
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+    >
+      <Ionicons name={nombre} size={tamanio} color={color} />
     </Pressable>
   );
 }
@@ -15,8 +21,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icono: {
-    fontSize: 24,
-    color: '#111111',
+  presionado: {
+    opacity: 0.45,
   },
 });

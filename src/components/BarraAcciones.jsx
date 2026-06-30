@@ -1,16 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import BotonIcono from './BotonIcono';
 
-export default function BarraAcciones() {
+export default function BarraAcciones({ leGusta = false, alAlternarMeGusta, alComentar, alCompartir, alGuardar }) {
   return (
     <View style={styles.contenedor}>
       <View style={styles.accionesPrincipales}>
-        <BotonIcono icono="<3" etiqueta="Me gusta" />
-        <BotonIcono icono="[]" etiqueta="Comentar" />
-        <BotonIcono icono="->" etiqueta="Compartir" />
+        <BotonIcono
+          nombre={leGusta ? 'heart' : 'heart-outline'}
+          etiqueta={leGusta ? 'Quitar Me gusta' : 'Me gusta'}
+          color={leGusta ? '#ed4956' : '#111111'}
+          alPresionar={alAlternarMeGusta}
+        />
+        <BotonIcono nombre="chatbubble-outline" etiqueta="Comentar" alPresionar={alComentar} />
+        <BotonIcono nombre="paper-plane-outline" etiqueta="Compartir" alPresionar={alCompartir} />
       </View>
 
-      <BotonIcono icono="#" etiqueta="Guardar" />
+      <BotonIcono nombre="bookmark-outline" etiqueta="Guardar" alPresionar={alGuardar} />
     </View>
   );
 }

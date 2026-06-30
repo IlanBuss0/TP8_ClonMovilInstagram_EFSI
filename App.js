@@ -4,6 +4,8 @@ import Encabezado from './src/components/Encabezado';
 import Historias from './src/components/Historias';
 import Publicaciones from './src/components/Publicaciones';
 import VistaPerfil from './src/components/VistaPerfil';
+import DetallePublicacion from './src/components/DetallePublicacion';
+import NavegadorInferior from './src/components/NavegadorInferior';
 import { obtenerImagenes, obtenerMasHistorias } from './src/services/API';
 
 export default function App() {
@@ -11,6 +13,10 @@ export default function App() {
   const [historias, setHistorias] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [hayError, setHayError] = useState(false);
+  const [pantallaActual, setPantallaActual] = useState('inicio');
+  const [pantallaAnterior, setPantallaAnterior] = useState('inicio');
+  const [publicacionSeleccionada, setPublicacionSeleccionada] = useState(null);
+  const [publicacionesLikeadas, setPublicacionesLikeadas] = useState({});
 
   useEffect(() => {
     const cargarDatos = async () => {
@@ -61,28 +67,81 @@ export default function App() {
     seguidos: 320,
   };
 
+  const irAInicio = () => {
+    setPublicacionSeleccionada(null);
+    setPantallaActual('inicio');
+  };
+
+  const irAPerfil = () => {
+    setPublicacionSeleccionada(null);
+    setPantallaActual('perfil');
+  };
+
+  const abrirDetalle = (publicacion) => {
+    setPantallaAnterior(pantallaActual === 'perfil' ? 'perfil' : 'inicio');
+    setPublicacionSeleccionada(publicacion);
+    setPantallaActual('detalle');
+  };
+
+  const volverDesdeDetalle = () => {
+    setPublicacionSeleccionada(null);
+    setPantallaActual(pantallaAnterior);
+  };
+
+  const alternarMeGusta = (idPublicacion) => {
+    setPublicacionesLikeadas((anteriores) => ({
+      ...anteriores,
+      [idPublicacion]: !anteriores[idPublicacion],
+    }));
+  };
+
+  const renderizarContenido = () => {
+    if (cargando) {
+      return <View style={styles.centro}><Text>Cargando publicaciones...</Text></View>;
+    }
+
+    if (hayError) {
+      return <View style={styles.centro}><Text>No se pudieron cargar las publicaciones.</Text></View>;
+    }
+
+    if (pantallaActual === 'detalle' && publicacionSeleccionada) {
+      return (
+        <DetallePublicacion
+          publicacion={publicacionSeleccionada}
+          leGusta={Boolean(publicacionesLikeadas[publicacionSeleccionada.id])}
+          alVolver={volverDesdeDetalle}
+          alAlternarMeGusta={alternarMeGusta}
+        />
+      );
+    }
+
+    if (pantallaActual === 'perfil') {
+      return <VistaPerfil perfil={perfil} publicaciones={publicaciones} alAbrirPublicacion={abrirDetalle} />;
+    }
+
+    return (
+      <>
+        <Encabezado />
+        <Publicaciones
+          publicaciones={publicaciones}
+          publicacionesLikeadas={publicacionesLikeadas}
+          alAbrir={abrirDetalle}
+          alAlternarMeGusta={alternarMeGusta}
+          encabezadoLista={<Historias historias={historias} />}
+        />
+      </>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.contenedor}>
       <StatusBar barStyle="dark-content" />
-      <Encabezado />
-
-      {cargando ? (
-        <View style={styles.centro}>
-          <Text>Cargando publicaciones...</Text>
-        </View>
-      ) : hayError ? (
-        <View style={styles.centro}>
-          <Text>No se pudieron cargar las publicaciones.</Text>
-        </View>
-      ) : (
-        <Publicaciones
-          publicaciones={publicaciones}
-          encabezadoLista={
-            <>
-              <Historias historias={historias} />
-              <VistaPerfil perfil={perfil} />
-            </>
-          }
+      {renderizarContenido()}
+      {!cargando && !hayError && pantallaActual !== 'detalle' && (
+        <NavegadorInferior
+          pantallaActual={pantallaActual}
+          alIrAInicio={irAInicio}
+          alIrAPerfil={irAPerfil}
         />
       )}
     </SafeAreaView>

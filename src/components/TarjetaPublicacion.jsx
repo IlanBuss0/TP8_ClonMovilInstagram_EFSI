@@ -1,8 +1,8 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import BarraAcciones from './BarraAcciones';
 import InfoUsuario from './InfoUsuario';
 
-export default function TarjetaPublicacion({ publicacion }) {
+export default function TarjetaPublicacion({ publicacion, leGusta, alAbrir, alAlternarMeGusta }) {
   return (
     <View style={styles.tarjeta}>
       <View style={styles.encabezado}>
@@ -10,12 +10,18 @@ export default function TarjetaPublicacion({ publicacion }) {
         <Text style={styles.masOpciones}>...</Text>
       </View>
 
-      <Image source={{ uri: publicacion.imagen }} style={styles.imagenPublicacion} />
+      <Pressable onPress={() => alAbrir?.(publicacion)} accessibilityRole="button" accessibilityLabel="Ver publicacion">
+        <Image source={{ uri: publicacion.imagen }} style={styles.imagenPublicacion} />
+      </Pressable>
 
-      <BarraAcciones />
+      <BarraAcciones
+        leGusta={leGusta}
+        alAlternarMeGusta={() => alAlternarMeGusta?.(publicacion.id)}
+        alComentar={() => alAbrir?.(publicacion)}
+      />
 
       <View style={styles.contenido}>
-        <Text style={styles.meGusta}>{publicacion.meGusta} Me gusta</Text>
+        <Text style={styles.meGusta}>{publicacion.meGusta + (leGusta ? 1 : 0)} Me gusta</Text>
         <Text style={styles.descripcion}>
           <Text style={styles.usuarioDescripcion}>{publicacion.usuario.nombreUsuario}</Text> {publicacion.descripcion}
         </Text>

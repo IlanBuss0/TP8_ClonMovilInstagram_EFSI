@@ -7,9 +7,9 @@ export default function Encabezado() {
       <Text style={styles.logo}>Instagram</Text>
 
       <View style={styles.acciones}>
-        <BotonIcono icono="+" etiqueta="Crear publicacion" />
-        <BotonIcono icono="<3" etiqueta="Notificaciones" />
-        <BotonIcono icono="@" etiqueta="Mensajes" />
+        <BotonIcono nombre="add-circle-outline" etiqueta="Crear publicacion" />
+        <BotonIcono nombre="heart-outline" etiqueta="Notificaciones" />
+        <BotonIcono nombre="paper-plane-outline" etiqueta="Mensajes" />
       </View>
     </View>
   );
