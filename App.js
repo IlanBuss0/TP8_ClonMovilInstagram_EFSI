@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Encabezado from './src/components/Encabezado';
 import Historias from './src/components/Historias';
@@ -8,14 +11,14 @@ import DetallePublicacion from './src/components/DetallePublicacion';
 import NavegadorInferior from './src/components/NavegadorInferior';
 import { obtenerImagenes, obtenerMasHistorias } from './src/services/API';
 
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+
 export default function App() {
   const [publicaciones, setPublicaciones] = useState([]);
   const [historias, setHistorias] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [hayError, setHayError] = useState(false);
-  const [pantallaActual, setPantallaActual] = useState('inicio');
-  const [pantallaAnterior, setPantallaAnterior] = useState('inicio');
-  const [publicacionSeleccionada, setPublicacionSeleccionada] = useState(null);
   const [publicacionesLikeadas, setPublicacionesLikeadas] = useState({});
 
   useEffect(() => {
@@ -67,27 +70,6 @@ export default function App() {
     seguidos: 320,
   };
 
-  const irAInicio = () => {
-    setPublicacionSeleccionada(null);
-    setPantallaActual('inicio');
-  };
-
-  const irAPerfil = () => {
-    setPublicacionSeleccionada(null);
-    setPantallaActual('perfil');
-  };
-
-  const abrirDetalle = (publicacion) => {
-    setPantallaAnterior(pantallaActual === 'perfil' ? 'perfil' : 'inicio');
-    setPublicacionSeleccionada(publicacion);
-    setPantallaActual('detalle');
-  };
-
-  const volverDesdeDetalle = () => {
-    setPublicacionSeleccionada(null);
-    setPantallaActual(pantallaAnterior);
-  };
-
   const alternarMeGusta = (idPublicacion) => {
     setPublicacionesLikeadas((anteriores) => ({
       ...anteriores,
@@ -95,7 +77,7 @@ export default function App() {
     }));
   };
 
-  const renderizarContenido = () => {
+  const Inicio = ({ navigation }) => {
     if (cargando) {
       return <View style={styles.centro}><Text>Cargando publicaciones...</Text></View>;
     }
@@ -104,28 +86,13 @@ export default function App() {
       return <View style={styles.centro}><Text>No se pudieron cargar las publicaciones.</Text></View>;
     }
 
-    if (pantallaActual === 'detalle' && publicacionSeleccionada) {
-      return (
-        <DetallePublicacion
-          publicacion={publicacionSeleccionada}
-          leGusta={Boolean(publicacionesLikeadas[publicacionSeleccionada.id])}
-          alVolver={volverDesdeDetalle}
-          alAlternarMeGusta={alternarMeGusta}
-        />
-      );
-    }
-
-    if (pantallaActual === 'perfil') {
-      return <VistaPerfil perfil={perfil} publicaciones={publicaciones} alAbrirPublicacion={abrirDetalle} />;
-    }
-
     return (
       <>
         <Encabezado />
         <Publicaciones
           publicaciones={publicaciones}
           publicacionesLikeadas={publicacionesLikeadas}
-          alAbrir={abrirDetalle}
+          alAbrir={(publicacion) => navigation.navigate('DetallePublicacion', { publicacion })}
           alAlternarMeGusta={alternarMeGusta}
           encabezadoLista={<Historias historias={historias} />}
         />
@@ -133,17 +100,46 @@ export default function App() {
     );
   };
 
+  const Perfil = ({ navigation }) => (
+    <VistaPerfil
+      perfil={perfil}
+      publicaciones={publicaciones}
+      alAbrirPublicacion={(publicacion) => navigation.navigate('DetallePublicacion', { publicacion })}
+    />
+  );
+
+  const Detalle = ({ navigation, route }) => {
+    const { publicacion } = route.params;
+
+    return (
+      <DetallePublicacion
+        publicacion={publicacion}
+        leGusta={Boolean(publicacionesLikeadas[publicacion.id])}
+        alVolver={() => navigation.goBack()}
+        alAlternarMeGusta={alternarMeGusta}
+      />
+    );
+  };
+
+  const Tabs = () => (
+    <Tab.Navigator
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => cargando || hayError ? null : <NavegadorInferior {...props} />}
+    >
+      <Tab.Screen name="Inicio" component={Inicio} />
+      <Tab.Screen name="Perfil" component={Perfil} />
+    </Tab.Navigator>
+  );
+
   return (
     <SafeAreaView style={styles.contenedor}>
       <StatusBar barStyle="dark-content" />
-      {renderizarContenido()}
-      {!cargando && !hayError && pantallaActual !== 'detalle' && (
-        <NavegadorInferior
-          pantallaActual={pantallaActual}
-          alIrAInicio={irAInicio}
-          alIrAPerfil={irAPerfil}
-        />
-      )}
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="Tabs" component={Tabs} />
+          <Stack.Screen name="DetallePublicacion" component={Detalle} />
+        </Stack.Navigator>
+      </NavigationContainer>
     </SafeAreaView>
   );
 }

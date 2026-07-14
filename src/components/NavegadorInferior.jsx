@@ -1,18 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-export default function NavegadorInferior({ pantallaActual, alIrAInicio, alIrAPerfil }) {
+export default function NavegadorInferior({ state, navigation }) {
   return (
     <View style={styles.contenedor}>
       <BotonNavegacion
-        nombre={pantallaActual === 'inicio' ? 'home' : 'home-outline'}
+        nombre={state.index === 0 ? 'home' : 'home-outline'}
         etiqueta="Inicio"
-        alPresionar={alIrAInicio}
+        alPresionar={() => navigation.navigate('Inicio')}
       />
       <BotonNavegacion
-        nombre={pantallaActual === 'perfil' ? 'person-circle' : 'person-circle-outline'}
+        nombre={state.index === 1 ? 'person-circle' : 'person-circle-outline'}
         etiqueta="Perfil"
-        alPresionar={alIrAPerfil}
+        alPresionar={() => navigation.navigate('Perfil')}
       />
     </View>
   );
